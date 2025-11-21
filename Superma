@@ -1,0 +1,64 @@
+-- Mobile Heat Vision Button for Roblox
+-- Place in StarterPlayerScripts
+
+local player = game.Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local head = character:WaitForChild("Head")
+local mouse = player:GetMouse()
+local RunService = game:GetService("RunService")
+
+-- Create GUI
+local screenGui = Instance.new("ScreenGui")
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+-- Create draggable heat vision button
+local heatButton = Instance.new("TextButton")
+heatButton.Size = UDim2.new(0,80,0,80)
+heatButton.Position = UDim2.new(1,-100,1,-100)
+heatButton.Text = "Heat Vision"
+heatButton.BackgroundColor3 = Color3.fromRGB(255,0,0)
+heatButton.TextScaled = true
+heatButton.Parent = screenGui
+heatButton.Active = true
+heatButton.Draggable = true
+
+-- Create heat vision beam
+local function fireHeatVision()
+    local beam = Instance.new("Part")
+    beam.Size = Vector3.new(0.3,0.3,50)
+    beam.Anchored = true
+    beam.CanCollide = false
+    beam.BrickColor = BrickColor.new("Bright red")
+    beam.Material = Enum.Material.Neon
+    beam.CFrame = head.CFrame * CFrame.new(0,0,-25)
+    beam.Parent = workspace
+
+    -- Damage anything in the beam
+    local touchedConnection
+    touchedConnection = beam.Touched:Connect(function(hit)
+        local hum = hit.Parent:FindFirstChild("Humanoid")
+        if hum and hum ~= character:FindFirstChild("Humanoid") then
+            hum:TakeDamage(20)
+        end
+    end)
+
+    -- Remove beam after short time
+    game:GetService("Debris"):AddItem(beam, 0.3)
+    touchedConnection:Disconnect()
+end
+
+-- Fire heat vision while button is held
+local firing = false
+heatButton.MouseButton1Down:Connect(function()
+    firing = true
+end)
+
+heatButton.MouseButton1Up:Connect(function()
+    firing = false
+end)
+
+RunService.RenderStepped:Connect(function()
+    if firing then
+        fireHeatVision()
+    end
+end)
